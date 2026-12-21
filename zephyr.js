@@ -10,6 +10,7 @@ if(s.version!==2){s.paid={};s.owned=s.owned.map(i=>{const id=legacy[i];s.paid[id
 s.paid=s.paid||{};let selected=0;
 // The existing storage key and v2 skill identifiers are unchanged.
 s.uses=s.uses||{};s.earnedLegends=s.earnedLegends||[];s.attempts=s.attempts||{};s.draft=s.draft||null;
+initSimulation();
 let trialOpen=null, displayedDay=day();
 const reqDays=[0,2,5,10,20];
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
@@ -54,13 +55,13 @@ function abilityButton(id,name){
   b.disabled=used(id)||!!todayEntry();b.onclick=()=>activate(id);return b;
 }
 function renderAbilities(){
-  const el=$('daily-abilities');el.replaceChildren(make('h3','Research abilities'),make('p','Each active ability can be used once per calendar day, before archiving. Revealed guidance remains here for the rest of the day.','muted'));
+  const el=$('daily-abilities');el.replaceChildren(make('h3','Research abilities'),make('p','Each active ability can be used once per calendar day, in research or in the Simulation Chamber. Research guidance remains here for the rest of the day.','muted'));
   const controls=make('div',undefined,'ability-list');
   s.owned.forEach(i=>controls.append(abilityButton('s:'+i,perks[i][0])));
   legends.filter(legendActive).forEach(l=>controls.append(abilityButton('l:'+l.id,l.ability)));
   if(!controls.children.length)controls.append(make('p','Unlock a skill to gain your first research tool.','muted'));
   el.append(controls);
-  Object.values(s.uses).filter(x=>x.day===day()).forEach(x=>{const box=make('div',undefined,'ability-result');box.append(make('strong',x.name),make('p',x.tool));el.append(box)});
+  Object.values(s.uses).filter(x=>x.day===day()&&x.context!=='simulation').forEach(x=>{const box=make('div',undefined,'ability-result');box.append(make('strong',x.name),make('p',x.tool));el.append(box)});
 }
 function detail(){
   const k=skills[selected],owned=s.owned.includes(k.id),el=$('skill-detail');
@@ -68,12 +69,16 @@ function detail(){
   const b=make('button',owned?'Acquired':'Unlock skill');b.disabled=owned||!eligible(k)||s.points<k.cost;
   b.onclick=()=>{decay();if(!s.owned.includes(k.id)&&eligible(k)&&s.points>=k.cost){s.points-=k.cost;s.owned.push(k.id);s.paid[k.id]=k.cost;save()}render()};
   el.append(b);if(owned)el.append(abilityButton('s:'+k.id,'Activate '+perks[k.id][0]));
+  const simActions=simulationCases.flatMap(c=>c.perks.filter(p=>p.key==='s:'+k.id).map(p=>c.title+': '+p.label));
+  if(simActions.length)el.append(make('p','Simulation actions: '+simActions.join(' · '),'muted'));
 }
 function renderLegends(){
   const root=$('legends');root.replaceChildren();
   legends.forEach(l=>{
     const earned=s.earnedLegends.includes(l.id),active=legendActive(l),card=make('div',undefined,'tile legend-card');
     card.append(make('h3',l.name),make('p',l.branch+' · '+l.ability),make('p',earned?(active?'Earned · Active':'Earned · Dormant until prerequisites are regained'):'Requires '+l.requires.map(i=>skills[i].name).join(' + ')+' and 3 investigations.','muted'));
+    const simActions=simulationCases.flatMap(c=>c.perks.filter(p=>p.key==='l:'+l.id).map(p=>c.title+': '+p.label));
+    if(simActions.length)card.append(make('p','Simulation: '+simActions.join(' · '),'muted'));
     if(earned&&active)card.append(abilityButton('l:'+l.id,'Activate'));
     else if(!earned){const b=make('button',s.attempts[l.id]===day()?'Retry tomorrow':'Begin trial');b.disabled=!canTrial(l);b.onclick=()=>{decay();if(canTrial(l)){trialOpen=l.id;renderTrial()}else render()};card.append(b)}
     root.append(card)
@@ -116,6 +121,7 @@ function render(){
   if(today)$('notes').value=today.notes;
   $('status').textContent=today?'Investigation archived. Return tomorrow for your next case.':'';
   updateCount();
+  renderSimulation();renderSimulationArchive();
 }
 function words(){return $('notes').value.trim().split(/\s+/).filter(Boolean).length}
 function updateCount(){$('count').textContent=words()+' / 150 words';$('submit').disabled=!!todayEntry()||words()<150}
@@ -125,7 +131,7 @@ function refreshDay(){
 $('notes').addEventListener('input',()=>{refreshDay();if(todayEntry())return;s.draft={index:s.entries.length,text:$('notes').value};save();updateCount()});
 $('submit').onclick=()=>{
   refreshDay();decay();if(words()<150||todayEntry())return;
-  const l=lesson();s.entries.push({day:day(),title:l.title,notes:$('notes').value.trim(),lesson:s.entries.length>=lessons.length?l:undefined,abilities:Object.keys(s.uses).filter(id=>used(id))});
+  const l=lesson();s.entries.push({day:day(),title:l.title,notes:$('notes').value.trim(),lesson:s.entries.length>=lessons.length?l:undefined,abilities:Object.keys(s.uses).filter(id=>used(id)&&s.uses[id].context!=='simulation')});
   s.points+=2;s.draft=null;save();render()
 };
 $('export').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));let a=make('a');a.href=u;a.download='zephyr-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
