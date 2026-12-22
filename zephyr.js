@@ -121,7 +121,7 @@ function render(){
   if(today)$('notes').value=today.notes;
   $('status').textContent=today?'Investigation archived. Return tomorrow for your next case.':'';
   updateCount();
-  renderSimulation();renderSimulationArchive();
+  renderSimulation();renderSimulationArchive();renderDossier();renderForbidden();
 }
 function words(){return $('notes').value.trim().split(/\s+/).filter(Boolean).length}
 function updateCount(){$('count').textContent=words()+' / 150 words';$('submit').disabled=!!todayEntry()||words()<150}
@@ -135,5 +135,6 @@ $('submit').onclick=()=>{
   s.points+=2;s.draft=null;save();render()
 };
 $('export').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));let a=make('a');a.href=u;a.download='zephyr-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+bindFileControls();
 window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',refreshDay);setInterval(refreshDay,30000);
 decay();if(s.draft?.index===s.entries.length)$('notes').value=s.draft.text;render();
