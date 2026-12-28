@@ -20,7 +20,18 @@ async function api(op,data={}){
 }
 function error(e){status.textContent=String(e?.message||e);}
 function panel(title,body,extra=""){return '<section class="panel '+extra+'">'+(title?'<h2>'+esc(title)+'</h2>':"")+body+'</section>';}
-function btn(label,action,cls="",disabled=false,more=""){return '<button type="button" data-act="'+esc(action)+'" class="'+cls+'"'+(disabled?" disabled":"")+more+'>'+esc(label)+'</button>';}
+// Icons supplement existing text labels. No action keys, costs or handlers change.
+const controlIcons=Object.freeze({
+ "tab:map":"▦","tab:dossier":"📁","tab:chat":"💬","move":"➜","search":"🔍","done":"✓",
+ "note":"✎","trade":"⇄","redeem":"🔐","accuse":"⚖","hint":"💡",
+ "replay-prev":"◀","replay-next":"▶","replay-play":"▶","export":"↓","global-send":"➤","gm-send":"➤"
+});
+function icon(symbol){return '<span class="cf-icon" aria-hidden="true">'+symbol+'</span>';}
+function controlIcon(action,label){
+ const symbol=action==="replay-play"&&label==="Pause"?"Ⅱ":controlIcons[action]||(action.startsWith("hint:")?controlIcons.hint:null);
+ return symbol?icon(symbol):"";
+}
+function btn(label,action,cls="",disabled=false,more=""){return '<button type="button" data-act="'+esc(action)+'" class="'+cls+'"'+(disabled?" disabled":"")+more+'>'+controlIcon(action,label)+esc(label)+'</button>';}
 function input(name,placeholder="",type="text",max=240){return '<input id="d-'+esc(name)+'" data-draft="'+esc(name)+'" type="'+type+'" maxlength="'+max+'" placeholder="'+esc(placeholder)+'" value="'+esc(formDraft[name]||"")+'">';}
 function area(name,placeholder="",max=240){return '<textarea id="d-'+esc(name)+'" data-draft="'+esc(name)+'" maxlength="'+max+'" rows="2" placeholder="'+esc(placeholder)+'">'+esc(formDraft[name]||"")+'</textarea>';}
 function select(name,options,placeholder="Choose…",selected=formDraft[name]||""){
@@ -181,16 +192,16 @@ function roomActions(v,p,secret){
  if(!r)return panel("Corridor",'<p>Enter a room to investigate, leave a note or exchange evidence.</p>');
  const searched=secret.searched.includes(r.id),rumors=secret.notes.length?secret.notes.map(n=>'<article class="note"><span class="tag">UNVERIFIED · R'+n.round+'</span><p>'+esc(n.text)+'</p><small>'+esc(n.by)+" · "+esc(n.character)+'</small></article>').join(""):'<p class="muted">No suspicion notes in this room yet.</p>';
  let actions=btn(searched?"Already investigated":"Investigate · 4 AP","search","",searched||!canAct(E.COST.search))+
- '<details class="section-gap"><summary>Room suspicion notes ('+secret.notes.length+')</summary>'+rumors+'<label>Leave an unverified suspicion'+area("rumor","I suspect…")+'</label>'+btn("Leave note · 2 AP","note","secondary",!canAct(E.COST.note))+'</details>';
- if(local.length)actions+='<details class="section-gap"><summary>Evidence exchange · 2 AP</summary><label>Nearby character'+select("trade-target",local.map(q=>({id:q.id,name:q.nickname+" · "+q.character})),"Choose player")+'</label><label>Exchange type<select data-draft="trade-kind" id="d-trade-kind"><option value="request"'+(formDraft["trade-kind"]!=="offer"?" selected":"")+'>Request a clue</option><option value="offer"'+(formDraft["trade-kind"]==="offer"?" selected":"")+'>Offer one of my clues</option></select></label>'+(formDraft["trade-kind"]==="offer"?'<label>Clue to offer'+select("trade-clue",secret.clues.map(c=>({id:c.id,name:c.body})))+'</label>':"")+(v.config.mode==="online"?'<label>English message'+area("trade-message","Could you tell me what you found?")+'</label>':'<label><input type="checkbox" data-check="trade-spoken" '+(formDraft["trade-spoken"]?"checked":"")+'> I discussed this exchange in English.</label>')+btn("Send exchange · 2 AP","trade","secondary",!canAct(E.COST.trade))+'</details>';
+ '<details class="section-gap"><summary>'+icon("✎")+'Room suspicion notes ('+secret.notes.length+')</summary>'+rumors+'<label>Leave an unverified suspicion'+area("rumor","I suspect…")+'</label>'+btn("Leave note · 2 AP","note","secondary",!canAct(E.COST.note))+'</details>';
+ if(local.length)actions+='<details class="section-gap"><summary>'+icon("⇄")+'Evidence exchange · 2 AP</summary><label>Nearby character'+select("trade-target",local.map(q=>({id:q.id,name:q.nickname+" · "+q.character})),"Choose player")+'</label><label>Exchange type<select data-draft="trade-kind" id="d-trade-kind"><option value="request"'+(formDraft["trade-kind"]!=="offer"?" selected":"")+'>Request a clue</option><option value="offer"'+(formDraft["trade-kind"]==="offer"?" selected":"")+'>Offer one of my clues</option></select></label>'+(formDraft["trade-kind"]==="offer"?'<label>Clue to offer'+select("trade-clue",secret.clues.map(c=>({id:c.id,name:c.body})))+'</label>':"")+(v.config.mode==="online"?'<label>English message'+area("trade-message","Could you tell me what you found?")+'</label>':'<label><input type="checkbox" data-check="trade-spoken" '+(formDraft["trade-spoken"]?"checked":"")+'> I discussed this exchange in English.</label>')+btn("Send exchange · 2 AP","trade","secondary",!canAct(E.COST.trade))+'</details>';
  else actions+='<p class="muted">No other active characters in this room. Meet someone to exchange evidence.</p>';
  return panel(r.name,actions);
 }
 function lobbyActions(v,p,secret){
  if(M.roomAt(p.x,p.y)?.id!=="lobby")return "";
  const codeParts=[0,1].map(i=>secret.fragments.find(f=>f.index===i)?.part||"??");
- const safe='<details class="section-gap"><summary>Redemption Safe · 3 AP</summary><p>Personal recovery fragments: <strong>'+codeParts.join(" – ")+'</strong></p><p class="muted">'+(secret.redeemed?"Your recovery attempt has already been used.":secret.accusations===0?"Available after an incorrect final accusation. Investigate rooms to discover your two fragments.":"Collect both fragments, then enter your four-digit combination.")+'</p><label>Combination'+input("safe-code","0000","text",4)+'</label>'+btn("Unlock safe · 3 AP","redeem","secondary",!canAct(E.COST.safe)||secret.accusations!==1||secret.redeemed||secret.fragments.length!==2)+'</details>';
- const acc=secret.remaining>0?'<details class="section-gap"><summary>Summon the Tribunal · 4 AP</summary><p>Everyone gathers in the lobby. You have '+secret.remaining+' accusation attempt(s) available. A wrong accusation does not reveal which parts were correct.</p><label>Suspect'+select("accuse-suspect",v.suspects)+'</label><label>Incident location'+select("accuse-room",v.rooms)+'</label><label>Weapon'+select("accuse-weapon",v.weapons)+'</label>'+btn("Summon final accusation · 4 AP","accuse","danger",!canAct(E.COST.accuse))+'</details>':'<p class="muted">No final accusations available. '+(secret.redeemed?"Both attempts are used.":"Recover your accusation with the safe.")+'</p>';
+ const safe='<details class="section-gap"><summary>'+icon("🔐")+'Redemption Safe · 3 AP</summary><p>Personal recovery fragments: <strong>'+codeParts.join(" – ")+'</strong></p><p class="muted">'+(secret.redeemed?"Your recovery attempt has already been used.":secret.accusations===0?"Available after an incorrect final accusation. Investigate rooms to discover your two fragments.":"Collect both fragments, then enter your four-digit combination.")+'</p><label>Combination'+input("safe-code","0000","text",4)+'</label>'+btn("Unlock safe · 3 AP","redeem","secondary",!canAct(E.COST.safe)||secret.accusations!==1||secret.redeemed||secret.fragments.length!==2)+'</details>';
+ const acc=secret.remaining>0?'<details class="section-gap"><summary>'+icon("⚖")+'Summon the Tribunal · 4 AP</summary><p>Everyone gathers in the lobby. You have '+secret.remaining+' accusation attempt(s) available. A wrong accusation does not reveal which parts were correct.</p><label>Suspect'+select("accuse-suspect",v.suspects)+'</label><label>Incident location'+select("accuse-room",v.rooms)+'</label><label>Weapon'+select("accuse-weapon",v.weapons)+'</label>'+btn("Summon final accusation · 4 AP","accuse","danger",!canAct(E.COST.accuse))+'</details>':'<p class="muted">No final accusations available. '+(secret.redeemed?"Both attempts are used.":"Recover your accusation with the safe.")+'</p>';
  return panel("Lobby — Tribunal & safe",safe+acc);
 }
 function playerMap(v,p,secret){

@@ -1,0 +1,104 @@
+/* Genesis 0.71. Theme colors are presentation only. Map, pawn colors, and game state are untouched. */
+:root{
+  --aa-bg:#081923;--aa-glow:#1b414c;--aa-deep:#040b10;--aa-panel:#0a202b;--aa-card:#14303b;
+  --aa-field:#061720;--aa-line:#52737c;--aa-primary:#d6b77b;--aa-secondary:#8bc8e0;--aa-text:#eee8dc;
+  --aa-muted:#a8bec4;--aa-on-primary:#07151c;--aa-good:#a1d0ad;--aa-bad:#f2b1a5;
+  --aa-warn-bg:#30262b;--aa-secret:#28283b;--aa-secret-line:#b9a0d2;--aa-focus:#fff;
+}
+:root[data-aa-theme="lavender"]{
+  color-scheme:dark;
+  --aa-bg:#201a33;--aa-glow:#41365f;--aa-deep:#151021;--aa-panel:#28213e;--aa-card:#34294d;
+  --aa-field:#1a152b;--aa-line:#8b79ab;--aa-primary:#d4baff;--aa-secondary:#bfc3ff;--aa-text:#f4edf9;
+  --aa-muted:#d0c3df;--aa-on-primary:#241337;--aa-good:#a4e0b9;--aa-bad:#ffc0b7;
+  --aa-warn-bg:#412936;--aa-secret:#392d4e;--aa-secret-line:#d4baff;--aa-focus:#fff;
+}
+:root[data-aa-theme="rose"]{
+  color-scheme:dark;
+  --aa-bg:#301b28;--aa-glow:#61334c;--aa-deep:#20121e;--aa-panel:#3b2231;--aa-card:#4a2c3d;
+  --aa-field:#281721;--aa-line:#ad7791;--aa-primary:#ffb9cf;--aa-secondary:#f3c1a9;--aa-text:#fff0f4;
+  --aa-muted:#e6c9d4;--aa-on-primary:#351322;--aa-good:#b3e6c0;--aa-bad:#ffc2b5;
+  --aa-warn-bg:#512d32;--aa-secret:#472b48;--aa-secret-line:#dfb9ef;--aa-focus:#fff;
+}
+:root[data-aa-theme="tide"]{
+  color-scheme:dark;
+  --aa-bg:#10293b;--aa-glow:#23536a;--aa-deep:#081b2b;--aa-panel:#173347;--aa-card:#20445a;
+  --aa-field:#0b2232;--aa-line:#6698b0;--aa-primary:#8dd9ff;--aa-secondary:#a7e5d9;--aa-text:#ebf7ff;
+  --aa-muted:#bdd8e6;--aa-on-primary:#082538;--aa-good:#b1e8cb;--aa-bad:#ffc3b2;
+  --aa-warn-bg:#41323c;--aa-secret:#303b54;--aa-secret-line:#c7c9ff;--aa-focus:#fff;
+}
+:root[data-aa-theme="garden"]{
+  color-scheme:light;
+  --aa-bg:#eaf7ef;--aa-glow:#d3eddd;--aa-deep:#f5fbf6;--aa-panel:#f9fdf9;--aa-card:#e6f3ea;
+  --aa-field:#fff;--aa-line:#6a8c7a;--aa-primary:#245f50;--aa-secondary:#2d7169;--aa-text:#1b382d;
+  --aa-muted:#456858;--aa-on-primary:#fff;--aa-good:#236542;--aa-bad:#9a3738;
+  --aa-warn-bg:#fbe6e4;--aa-secret:#eee8f5;--aa-secret-line:#785a94;--aa-focus:#1b594b;
+}
+:root[data-aa-theme="peach"]{
+  color-scheme:light;
+  --aa-bg:#fff1e7;--aa-glow:#f9dfca;--aa-deep:#fff9f2;--aa-panel:#fffaf5;--aa-card:#fbe9db;
+  --aa-field:#fffdf9;--aa-line:#a27b69;--aa-primary:#944a3e;--aa-secondary:#825536;--aa-text:#452b25;
+  --aa-muted:#725248;--aa-on-primary:#fff;--aa-good:#2a664b;--aa-bad:#9f343d;
+  --aa-warn-bg:#fbe3e0;--aa-secret:#f4e7f6;--aa-secret-line:#82528c;--aa-focus:#944a3e;
+}
+/* Always visible, above the live-rendered game root. */
+.aa-theme-control{position:relative;z-index:30;margin-left:auto;letter-spacing:0;font:600 13px/1.35 system-ui,sans-serif;color:var(--aa-primary)}
+.aa-theme-control>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;border:1px solid var(--aa-line);border-radius:5px;background:var(--aa-panel);color:var(--aa-primary);padding:8px 11px;white-space:nowrap;min-height:38px;margin:0!important}
+.aa-theme-control>summary::-webkit-details-marker{display:none}
+.aa-theme-glyph{font-size:19px;line-height:1}
+.aa-theme-panel{position:absolute;right:0;top:calc(100% + 7px);width:min(310px,calc(100vw - 24px));padding:14px;background:var(--aa-panel);color:var(--aa-text);border:1px solid var(--aa-line);border-radius:8px;box-shadow:0 10px 30px #0004;font:14px/1.4 system-ui,sans-serif}
+.aa-theme-panel h2{font:600 16px/1.3 system-ui,sans-serif;color:var(--aa-text);margin:0 0 5px}
+.aa-theme-panel p{font:12px/1.4 system-ui,sans-serif;color:var(--aa-muted);margin:0 0 12px}
+.aa-theme-options{display:grid;gap:5px}
+header .aa-theme-options button{display:grid;grid-template-columns:45px minmax(0,1fr) 16px;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 8px;background:var(--aa-card);color:var(--aa-text);border:1px solid transparent;border-radius:4px;text-align:left;font:600 13px/1.2 system-ui,sans-serif}
+header .aa-theme-options button[aria-pressed="true"]{border-color:var(--aa-primary)}
+.aa-theme-swatch{display:flex;align-items:center;justify-content:center;gap:3px;width:43px;height:27px;border:1px solid #8888;border-radius:4px}
+.aa-theme-swatch i{height:14px;width:14px;border-radius:50%;border:1px solid #7773}
+.aa-theme-selected{color:var(--aa-primary);font-weight:800}
+.aa-theme-control+ a.back,.arena .aa-theme-control+ a.home-link{margin-left:0}
+.aa-theme-control summary:focus-visible,.aa-theme-control button:focus-visible{outline:2px solid var(--aa-focus);outline-offset:2px}
+.cf-icon{display:inline-block;flex:0 0 auto;font-size:1.1em;line-height:1;vertical-align:-.06em;text-decoration:none}
+summary .cf-icon{margin-right:7px}
+@media(max-width:800px){.arena header .version{display:none}}
+@media(max-width:480px){
+  .case-files header,.arena header{gap:8px;padding:10px 12px;letter-spacing:1px;flex-wrap:wrap}
+  .case-files header>.seal,.arena header>.seal{font-size:22px;padding:3px 7px}
+  .case-files header>span,.arena header>span{font-size:10px;letter-spacing:.5px;flex:1}
+  .aa-theme-control{margin-left:0}
+  .aa-theme-control>summary{padding:7px 9px}
+  .aa-theme-panel{position:fixed;top:62px;right:12px;width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 75px);overflow:auto}
+}
+/* Theme-specific surfaces. Default Abyssal styling remains the original. */
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]){
+ --bg:var(--aa-bg);--panel:var(--aa-panel);--line:var(--aa-line);--brass:var(--aa-primary);--ink:var(--aa-text);
+ --muted:var(--aa-muted);--blue:var(--aa-secondary);--red:var(--aa-bad);--green:var(--aa-good);
+}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(body.arena,body.case-files){background:radial-gradient(ellipse at 50% 0%,var(--aa-glow),var(--aa-bg) 55%,var(--aa-deep));color:var(--aa-text)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(header,h1,h2,h3,h4,a,summary,label,.credit-badge,.arena-score,.stepper .current,.arena-log summary){color:var(--aa-primary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(header,.seal,.credit-badge,.stepper .current){border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(.eyebrow,.muted,.arena-heading p,.stepper span,.help,.keylist){color:var(--aa-muted)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena section,.case-files .panel,.arena .game-panel,.arena .setup-slot:not(:empty),.arena .result-card,.arena .pursuit-entry){background:var(--aa-panel);border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena .case-card,.arena .evidence,.arena .consequence,.case-files .card,.case-files .stat,.case-files .roster-row,.case-files .note,.case-files .clue,.case-files .feedback,.case-files .hint,.case-files .logrow,.case-files .replay-list button){background:var(--aa-card);color:var(--aa-text);border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.case-files .accent,.case-files .replay-list button.current,.case-files .note,.case-files .hint,.arena .evidence,.arena .consequence){border-color:var(--aa-primary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(button,.button,.pursuit-enter):where(:not(.tile,.aa-theme-options button)){background:var(--aa-primary);color:var(--aa-on-primary);border-color:var(--aa-primary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(button.secondary,.button.secondary,button.subtle,.arena-bolt,button.mark,.replay-list button){background:var(--aa-card)!important;color:var(--aa-text)!important;border-color:var(--aa-line)!important}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .player-tabs button.on{background:var(--aa-primary);color:var(--aa-on-primary);border-color:var(--aa-primary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.chatlist){background:var(--aa-field);color:var(--aa-text);border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(input,progress){accent-color:var(--aa-primary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.arena,.case-files) :is(button,a,input,select,textarea,summary):focus-visible{outline-color:var(--aa-focus)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files :is(.stats,.player-tabs){background:var(--aa-panel);border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .stats{background:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .apbar{background:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .apbar span{background:var(--aa-secondary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .tag{background:var(--aa-panel);color:var(--aa-muted);border-color:var(--aa-line)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files :is(.tag.good,.good){color:var(--aa-good);border-color:var(--aa-good)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files :is(.tag.bad,.bad){color:var(--aa-bad);border-color:var(--aa-bad)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) :is(.case-files button.danger,.case-files .feedback.bad,.case-files .warning,.case-files #status:not(:empty)){background:var(--aa-warn-bg);color:var(--aa-bad);border-color:var(--aa-bad)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .arena :is(.warning,#arena-warning){color:var(--aa-bad)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .secret{background:var(--aa-secret);border-color:var(--aa-secret-line);color:var(--aa-text)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .clue{border-color:var(--aa-good)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .feedback{border-color:var(--aa-secondary)}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .mark.elim{color:var(--aa-muted)!important;border-color:var(--aa-bad)!important}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .mark.suspect{color:var(--aa-good)!important;border-color:var(--aa-good)!important}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .replay-list button.current{color:var(--aa-primary)!important;border-color:var(--aa-primary)!important}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .case-files .tile:focus-visible{outline-color:#fff}
+:root[data-aa-theme]:not([data-aa-theme="abyssal"]) .arena :is(.sandbox,.sandbox h3){border-color:var(--aa-secret-line);color:var(--aa-secret-line)}
