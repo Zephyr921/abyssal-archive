@@ -1,4 +1,4 @@
-/* Genesis 0.7 — original hotel deduction game. The teacher dashboard runs
+/* Genesis 0.72 — original hotel deduction game. The teacher dashboard runs
    this deterministic turn engine; Supabase authenticates and queues actions. */
 (function(g){
 "use strict";
@@ -15,7 +15,25 @@ const suspects=[
  ["steward","The Steward","You accidentally mixed up two guest invitations."],
  ["designer","The Designer","You were embarrassed about a damaged decorative display."],
  ["antiquarian","The Antiquarian","You arranged a private meeting about a disputed catalogue entry."],
+ ["singer","The Singer","You were asked to perform at the gala, but you secretly canceled a rehearsal to meet a friend."],
+ ["musician","The Musician","You borrowed an instrument case without asking and were worried the owner would notice."],
+ ["actor","The Actor","You were practicing a dramatic scene in an empty part of the hotel and missed the main announcement."],
+ ["dj","The DJ","You accidentally played an unfinished track during the soundcheck and tried to hide the mistake."],
+ ["chef","The Chef","You quietly changed the gala menu because an ingredient had not arrived."],
+ ["doctor","The Doctor","You stepped away from the reception to take a confidential work call."],
+ ["journalist","The Journalist","You were interviewing a guest for an article you had not yet announced."],
+ ["athlete","The Athlete","You left the reception early to keep up with your training schedule."],
+ ["contentcreator","The Content Creator","You recorded a video without permission and were deciding whether to delete it."],
+ ["hotelmanager","The Hotel Manager","You received a complaint about the event and wanted to resolve it discreetly."],
+ ["securityguard","The Security Guard","You forgot to return a misplaced staff key to the front desk and were embarrassed."],
+ ["teacher","The Teacher","You were preparing a surprise presentation for your students and kept it secret."],
+ ["eventplanner","The Event Planner","You discovered a mistake in the guest list and tried to correct it before anyone noticed."],
+ ["developer","The Software Developer","You were troubleshooting a broken registration screen instead of attending the gala."],
+
 ].map(([id,name,secret])=>({id,name,secret}));
+// Keep legacy character IDs and secrets intact for saved matches. Modern is the default
+// for new matches; mixed rosters include both familiar and classic professions.
+const modernIds=new Set(["pianist","architect","photographer","designer","singer","musician","actor","dj","chef","doctor","journalist","athlete","contentcreator","hotelmanager","securityguard","teacher","eventplanner","developer"]);
 const weapons=[
  ["bookend","Marble bookend"],["statuette","Bronze statuette"],["award","Glass award"],["opener","Silver letter opener"],
  ["trophy","Wooden trophy"],["vase","Ceramic vase"],["clock","Desk clock"],["ledger","Heavy ledger"],
@@ -32,12 +50,13 @@ const shuffle=(items,rng=Math.random)=>{const a=[...items];for(let i=a.length-1;
 const choose=(items,rng=Math.random)=>items[Math.min(items.length-1,Math.floor(rng()*items.length))];
 const label=(cat,id)=>({suspect:suspects,room:M.rooms,weapon:weapons}[cat]||[]).find(x=>x.id===id)?.name||"Unknown";
 const caps={suspect:"Suspect",room:"Location",weapon:"Weapon"};
-function draft(suspectCount=6,weaponCount=8,rng=Math.random){
+function draft(suspectCount=6,weaponCount=8,rng=Math.random,rosterStyle="modern"){
  need(int(suspectCount,4,8)&&int(weaponCount,6,8),"Invalid roster size.");
- return {suspects:shuffle(suspects,rng).slice(0,suspectCount).map(x=>x.id),weapons:shuffle(weapons,rng).slice(0,weaponCount).map(x=>x.id)};
+ const pool=rosterStyle==="mixed"?suspects:suspects.filter(s=>modernIds.has(s.id));
+ return {suspects:shuffle(pool,rng).slice(0,suspectCount).map(x=>x.id),weapons:shuffle(weapons,rng).slice(0,weaponCount).map(x=>x.id)};
 }
 function newGame(config={},rng=Math.random){
- const d=config.roster||draft(Number(config.suspectCount||6),Number(config.weaponCount||8),rng);
+ const d=config.roster||draft(Number(config.suspectCount||6),Number(config.weaponCount||8),rng,config.rosterStyle);
  need(Array.isArray(d.suspects)&&int(d.suspects.length,4,8)&&new Set(d.suspects).size===d.suspects.length&&d.suspects.every(id=>suspects.some(s=>s.id===id)),"Invalid suspect roster.");
  need(Array.isArray(d.weapons)&&int(d.weapons.length,6,8)&&new Set(d.weapons).size===d.weapons.length&&d.weapons.every(id=>weapons.some(w=>w.id===id)),"Invalid weapon roster.");
  const ap=Number(config.ap??16);need(int(ap,10,20),"Choose 10–20 action points.");

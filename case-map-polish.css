@@ -1,0 +1,130 @@
+/* Genesis 0.72 — Original hotel floor-plan styling, no change to movement. */
+.case-files .map-wrap{
+  background:#101b23;
+  border:2px solid #a28c69;
+  border-radius:3px;
+  isolation:isolate;
+  box-shadow:0 0 0 3px #121c22,0 0 0 4px #64747b80,0 6px 16px #0003;
+  margin:5px auto 13px;
+}
+.case-files .hotel-map{
+  border:0;
+  background:#182831;
+}
+.case-files .hotel-map .tile{
+  --floor-pattern:linear-gradient(145deg,#ffffff06,#00000009);
+  background-color:var(--floor-color);
+  background-image:var(--floor-pattern);
+  color:#f0e6d0;
+  border-radius:0;
+  position:relative;
+  overflow:visible;
+  filter:none;
+  box-shadow:none;
+  line-height:1;
+}
+.case-files .hotel-map .tile.corridor-tile{
+  --floor-pattern:linear-gradient(135deg,#32454e24 25%,transparent 25%,transparent 75%,#32454e24 75%);
+  background-size:100% 100%;
+}
+.case-files .hotel-map .tile.room-library,
+.case-files .hotel-map .tile.room-office{
+  --floor-pattern:repeating-linear-gradient(0deg,transparent 0 19%,#bd9a6522 20% 22%,transparent 23% 25%),linear-gradient(135deg,#b2946a0b,#0003);
+}
+.case-files .hotel-map .tile.room-gallery,
+.case-files .hotel-map .tile.room-conference,
+.case-files .hotel-map .tile.room-lobby{
+  --floor-pattern:linear-gradient(45deg,#e5cda60b 25%,transparent 25%,transparent 75%,#e5cda60b 75%),linear-gradient(135deg,#e5cda60b 25%,transparent 25%,transparent 75%,#e5cda60b 75%);
+  background-size:50% 50%;
+}
+.case-files .hotel-map .tile.room-lounge,
+.case-files .hotel-map .tile.room-restaurant{
+  --floor-pattern:repeating-linear-gradient(45deg,transparent 0 28%,#e5cda615 29% 31%,transparent 32% 50%);
+}
+.case-files .hotel-map .tile.room-storage{
+  --floor-pattern:repeating-linear-gradient(90deg,transparent 0 23%,#b3c0bc24 24% 25%);
+}
+.case-files .hotel-map .tile.room-garden{
+  --floor-pattern:radial-gradient(circle at 50% 50%,#91b48628 0 14%,transparent 16%);
+  background-size:50% 50%;
+}
+.case-files .hotel-map .tile.room-top{padding-top:clamp(7px,1.25vw,13px)}
+/* Gold jambs frame a clearly open crossing, on the room's real entrance edge. */
+.case-files .map-door{
+  position:absolute;
+  display:block;
+  pointer-events:none;
+  z-index:4;
+  background:#1b282d;
+  border:solid #efca8a;
+  box-shadow:0 0 0 1px #0f1c22;
+}
+.case-files .map-door.door-north,.case-files .map-door.door-south{
+  width:76%;height:clamp(4px,.8vw,8px);left:12%;border-width:1px 3px;
+}
+.case-files .map-door.door-north{top:-2px}
+.case-files .map-door.door-south{bottom:-2px}
+.case-files .map-door.door-east,.case-files .map-door.door-west{
+  height:76%;width:clamp(4px,.8vw,8px);top:12%;border-width:3px 1px;
+}
+.case-files .map-door.door-east{right:-2px}
+.case-files .map-door.door-west{left:-2px}
+.case-files .hotel-map .tile.stair{
+  background:repeating-linear-gradient(0deg,#433858 0 18%,#a997c967 19% 24%,#342b47 25% 33%)!important;
+}
+.case-files .hotel-map .tile.stair:before{
+  content:attr(data-stair);top:2px;right:2px;bottom:auto;
+  padding:1px 3px;border-radius:2px;
+  background:#201a31;color:#e8d8ff;
+  font:bold clamp(7px,1.2vw,11px)/1.15 system-ui,sans-serif;
+}
+.case-files .hotel-map .tile.path{
+  background:linear-gradient(135deg,#274f60,#376c80)!important;
+  box-shadow:inset 0 0 0 2px #9bddf3!important;
+}
+.case-files .hotel-map .tile.path.stair{
+  background:repeating-linear-gradient(0deg,#433858 0 18%,#a997c967 19% 24%,#342b47 25% 33%)!important;
+  box-shadow:inset 0 0 0 2px #9bddf3!important;
+}
+.case-files .hotel-map .tile.target{
+  box-shadow:inset 0 0 0 3px #ffdb8c!important;
+}
+.case-files .hotel-map .tile:not(.readonly):hover{
+  outline:2px solid #f9e0ae;outline-offset:-2px;z-index:5;
+}
+.case-files .hotel-map .tile:focus-visible{
+  outline:2px solid #fff;outline-offset:-2px;z-index:6;
+}
+.case-files .hotel-map .tile .pawn{
+  border-radius:50%;z-index:5;box-shadow:0 0 0 1px #0b161d,0 1px 3px #0008;
+  width:clamp(10px,2vw,21px);height:clamp(10px,2vw,21px);
+  font-size:clamp(7px,1.1vw,11px);
+}
+.case-files .hotel-map .tile .pawn.mine{outline:2px solid #fff;outline-offset:1px}
+.case-files .map-label{
+  display:flex;justify-content:center;align-items:flex-start;
+  z-index:2;pointer-events:none;background:transparent;text-shadow:none;padding:0;
+  color:#f7e9cb;font:700 clamp(8px,1.2vw,12px)/1.16 system-ui,sans-serif;
+  white-space:normal;text-align:center;overflow:visible;
+}
+.case-files .map-label>span{
+  max-width:100%;padding:1px 4px;border-radius:2px;
+  background:#101b22ed;border-bottom:1px solid #b49a6f99;
+  overflow-wrap:normal;
+}
+.case-files .map-searched{color:#b8e5b6}
+.case-files .map-key{column-gap:14px;row-gap:6px}
+.case-files .map-key span{white-space:nowrap}
+.case-files .door-key{display:inline-block;width:17px;height:8px;border:solid #efca8a;border-width:1px 3px;background:#1b282d}
+.case-files .wall-key{display:inline-block;width:16px;height:4px;background:#a29172;box-shadow:0 0 0 1px #26333b}
+.case-files .stair-key{background:repeating-linear-gradient(0deg,#433858 0 18%,#a997c9 20% 24%,#342b47 25% 33%);border:1px solid #bca7e1}
+.case-files .route-key{background:#376c80;border:2px solid #9bddf3}
+@media(max-width:420px){
+  .case-files .map-label{font-size:7.5px}
+  .case-files .map-label>span{padding:1px 2px}
+  .case-files .hotel-map .tile.room-top{padding-top:7px}
+  .case-files .map-key{font-size:11px;column-gap:9px}
+  .case-files .hotel-map .tile .pawn{width:10px;height:10px;font-size:6.5px}
+  .case-files .map-door.door-north,.case-files .map-door.door-south{border-right-width:2px;border-left-width:2px}
+  .case-files .map-door.door-east,.case-files .map-door.door-west{border-top-width:2px;border-bottom-width:2px}
+}

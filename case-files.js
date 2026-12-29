@@ -4,7 +4,7 @@ const E=window.AA_CASE_ENGINE,M=E.M,app=document.getElementById("app"),status=do
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const enc=encodeURIComponent,hash=new URLSearchParams(location.hash.slice(1)),uuid=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 let room=hash.get("room"),token=hash.get("token"),snap=null,pollId=null,working=false,actionBusy=false,pending=false,pendingClear=null,signature="",screen="map",target=null,useStairs=true,replayIndex=0,playId=null,localBook={marks:{},notes:""},bookKey="",lastRound=null;
-let formDraft={},setup={suspectCount:6,weaponCount:8,ap:16,mode:"inperson",manual:false,finishOnSolve:true,code:"",roster:E.draft(6,8),solution:null};
+let formDraft={},setup={suspectCount:6,weaponCount:8,rosterStyle:"modern",ap:16,mode:"inperson",manual:false,finishOnSolve:true,code:"",roster:E.draft(6,8),solution:null};
 let endpoint="",headers={"Content-Type":"application/json"},configError="";
 try{
  const u=new URL(cfg.url),key=String(cfg.key||"");if(u.protocol!=="https:"||!u.hostname.endsWith(".supabase.co")||!key)throw Error("The existing 0.6 live-config.js must contain your Supabase Project URL and publishable key.");
@@ -109,7 +109,7 @@ function hostSetup(){
  const d=setup.roster,ss=d.suspects.map(id=>({id,name:E.label("suspect",id)})),ww=d.weapons.map(id=>({id,name:E.label("weapon",id)}));
  const num=(key,low,high)=>'<select data-setup="'+key+'">'+Array.from({length:high-low+1},(_,i)=>i+low).map(n=>'<option '+(n===setup[key]?"selected":"")+'>'+n+'</option>').join("")+'</select>';
  const manual=setup.manual?'<div class="grid3"><label>Correct suspect<select data-setup="solution-suspect">'+ss.map(x=>'<option value="'+x.id+'"'+(setup.solution?.suspect===x.id?" selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></label><label>Actual room<select data-setup="solution-room">'+M.rooms.map(x=>'<option value="'+x.id+'"'+(setup.solution?.room===x.id?" selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></label><label>Actual weapon<select data-setup="solution-weapon">'+ww.map(x=>'<option value="'+x.id+'"'+(setup.solution?.weapon===x.id?" selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></label></div>':'<p class="muted">The game selects the true suspect, room and weapon privately.</p>';
- app.innerHTML=panel("Host The Meridian Incident",'<p>'+esc(E.brief)+'</p>'+(configError?'<p class="warning">'+esc(configError)+'</p>':"")+'<form id="create-form"><div class="grid3"><label>Suspects (maximum players)'+num("suspectCount",4,8)+'</label><label>Possible weapons'+num("weaponCount",6,8)+'</label><label>Action points per round'+num("ap",10,20)+'</label></div><div class="grid2 mobile-single"><label>Communication mode<select data-setup="mode"><option value="inperson"'+(setup.mode==="inperson"?" selected":"")+'>In person — speak English</option><option value="online"'+(setup.mode==="online"?" selected":"")+'>Online — written English</option></select></label><label>Match end<select data-setup="finishOnSolve"><option value="true"'+(setup.finishOnSolve?" selected":"")+'>First correct accusation ends the match</option><option value="false"'+(!setup.finishOnSolve?" selected":"")+'>Continue investigating until Game Master finishes</option></select></label></div><div class="grid2 mobile-single"><article class="card"><h3>Suspect roster</h3><p>'+ss.map(x=>esc(x.name)).join(" · ")+'</p></article><article class="card"><h3>Weapon roster</h3><p>'+ww.map(x=>esc(x.name)).join(" · ")+'</p></article></div><div class="toolbar">'+btn("Shuffle roster","shuffle","secondary")+'</div><label>Solution generation<select data-setup="manual"><option value="false"'+(!setup.manual?" selected":"")+'>Random solution</option><option value="true"'+(setup.manual?" selected":"")+'>Game Master chooses</option></select></label>'+manual+'<label>Existing teacher creation code<input id="teacher-code" data-setup="code" type="password" autocomplete="off" maxlength="100" required value="'+esc(setup.code)+'"></label><button type="submit"'+(!endpoint?" disabled":"")+'>Create investigation</button></form>','accent')+
+ app.innerHTML=panel("Host The Meridian Incident",'<p>'+esc(E.brief)+'</p>'+(configError?'<p class="warning">'+esc(configError)+'</p>':"")+'<form id="create-form"><div class="grid3"><label>Suspects (maximum players)'+num("suspectCount",4,8)+'</label><label>Possible weapons'+num("weaponCount",6,8)+'</label><label>Action points per round'+num("ap",10,20)+'</label></div><div class="grid2 mobile-single"><label>Communication mode<select data-setup="mode"><option value="inperson"'+(setup.mode==="inperson"?" selected":"")+'>In person — speak English</option><option value="online"'+(setup.mode==="online"?" selected":"")+'>Online — written English</option></select></label><label>Match end<select data-setup="finishOnSolve"><option value="true"'+(setup.finishOnSolve?" selected":"")+'>First correct accusation ends the match</option><option value="false"'+(!setup.finishOnSolve?" selected":"")+'>Continue investigating until Game Master finishes</option></select></label></div><label>Character pool<select data-setup="rosterStyle"><option value="modern"'+(setup.rosterStyle==="modern"?" selected":"")+'>Modern roles — familiar professions</option><option value="mixed"'+(setup.rosterStyle==="mixed"?" selected":"")+'>Mixed roles — modern and classic</option></select></label><div class="grid2 mobile-single"><article class="card"><h3>Suspect roster</h3><p>'+ss.map(x=>esc(x.name)).join(" · ")+'</p></article><article class="card"><h3>Weapon roster</h3><p>'+ww.map(x=>esc(x.name)).join(" · ")+'</p></article></div><div class="toolbar">'+btn("Shuffle roster","shuffle","secondary")+'</div><label>Solution generation<select data-setup="manual"><option value="false"'+(!setup.manual?" selected":"")+'>Random solution</option><option value="true"'+(setup.manual?" selected":"")+'>Game Master chooses</option></select></label>'+manual+'<label>Existing teacher creation code<input id="teacher-code" data-setup="code" type="password" autocomplete="off" maxlength="100" required value="'+esc(setup.code)+'"></label><button type="submit"'+(!endpoint?" disabled":"")+'>Create investigation</button></form>','accent')+
  panel("How to play",'<ol><li>Scan one shared QR to register a private character. Four to eight players; unused suspects become NPCs.</li><li>Move one square per AP, investigate rooms, share clues and leave rumors.</li><li>End your turn; the next round begins once everyone finishes.</li><li>Return to the lobby to summon the Tribunal. One attempt, plus one recovery through your personal safe code.</li></ol><p class="muted">Keep the Game Master dashboard open. It processes the securely queued student actions. Use the separate projector view for the class.</p>');
 }
 function newManual(){setup.solution={suspect:setup.roster.suspects[0],room:M.rooms[0].id,weapon:setup.roster.weapons[0]};}
@@ -117,23 +117,32 @@ function joinScreen(){
  const full=snap.members.length>=snap.capacity,started=snap.phase!=="lobby";
  app.innerHTML=panel("Join the investigation",'<p>'+snap.members.length+' / '+snap.capacity+' players registered. Use a nickname; your private character is assigned when the teacher starts.</p>'+((full||started)?'<p class="warning">'+(started?"This match already started. Reopen your personal invitation to reconnect.":"This match is full.")+'</p>':'<form id="join-form"><label>Nickname<input name="nickname" id="nickname" data-draft="join-nickname" maxlength="32" required autocomplete="off" placeholder="Your investigator nickname" value="'+esc(formDraft["join-nickname"]||"")+'"></label><button type="submit">Join match</button></form>')+'<p class="muted">Keep your personal page/link private after joining.</p>','accent');
 }
+// Draw each doorway from the exact room-edge crossing in the original map.
+// The map engine, walkable tiles and stair destinations have not changed.
 function mapHtml(v,{interactive=false,preview=null,highlight=null,frame=null}={}){
  const ps=frame?v.players.filter(p=>frame.positions[p.seat]).map(p=>({...p,x:frame.positions[p.seat][0],y:frame.positions[p.seat][1]})):v.players;
  const path=preview?.steps||frame?.path?.steps||[],tileSet=new Set(path.map(x=>x.x+":"+x.y));
- const tiles=[];
+ const tiles=[],directions=[["north",0,-1],["east",1,0],["south",0,1],["west",-1,0]];
  for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++){
   const r=M.roomAt(x,y),stair=M.stairs.find(s=>s.a[0]===x&&s.a[1]===y||s.b[0]===x&&s.b[1]===y);
-  const borders=[M.passable(x,y,x,y-1),M.passable(x,y,x+1,y),M.passable(x,y,x,y+1),M.passable(x,y,x-1)].map(open=>open?"1px solid #55717b66":"2px solid #b8a17a");
-  const door=r&&r.doors.some(d=>d[0]===x&&d[1]===y);
+  const openings=directions.filter(([side,dx,dy])=>r?.doors.some(([a,b,c,d])=>a===x&&b===y&&c===x+dx&&d===y+dy)).map(([side])=>side);
+  const walls=directions.map(([side,dx,dy])=>{
+   if(M.passable(x,y,x+dx,y+dy))return "1px solid #8da8b72b";
+   // Room walls are drawn on the room side. Corridor-side borders are kept thin
+   // so rooms read as architectural outlines instead of doubled heavy lines.
+   return r||!M.inBounds(x+dx,y+dy)?"2px solid #a29172":"1px solid #202b31";
+  });
   const isTarget=highlight&&highlight[0]===x&&highlight[1]===y;
   const pawns=ps.filter(p=>p.x===x&&p.y===y).map(p=>'<span class="pawn '+(p.id===snap?.player?"mine":"")+'" style="background:'+esc(p.color)+'" title="'+esc(p.nickname)+'">'+(p.seat+1)+'</span>').join("");
-  const style='background:'+(r?r.color:"#132a35")+';border-top:'+borders[0]+';border-right:'+borders[1]+';border-bottom:'+borders[2]+';border-left:'+borders[3];
-  const cls='tile '+(interactive?"":"readonly ")+(stair?"stair ":"")+(door?"room-door ":"")+(tileSet.has(x+":"+y)?"path ":"")+(isTarget?"target":"");
-  const attr=' class="'+cls+'" style="'+style+'"'+(stair?' data-stair="'+stair.id+'"':"")+' title="'+esc((r?.name||"Corridor")+" · "+(x+1)+","+(y+1)+(stair?" · Stair "+stair.id:""))+'"';
-  tiles.push(interactive?'<button type="button" data-act="tile:'+x+','+y+'"'+attr+' aria-label="'+esc((r?.name||"Corridor")+" square "+(x+1)+", "+(y+1))+'">'+pawns+'</button>':'<div'+attr+'>'+pawns+'</div>');
+  const doorMarks=openings.map(side=>'<span class="map-door door-'+side+'" data-door="'+side+'" aria-hidden="true"></span>').join("");
+  const style='--floor-color:'+(r?r.color:"#14252e")+';border-top:'+walls[0]+';border-right:'+walls[1]+';border-bottom:'+walls[2]+';border-left:'+walls[3];
+  const cls='tile '+(interactive?"":"readonly ")+(r?"room-tile room-"+r.id+" ":"corridor-tile ")+(r&&r.y===y?"room-top ":"")+(stair?"stair ":"")+(tileSet.has(x+":"+y)?"path ":"")+(isTarget?"target":"");
+  const detail=(r?.name||"Corridor")+" · "+(x+1)+","+(y+1)+(stair?" · Stair "+stair.id:"")+(openings.length?" · Door: "+openings.join(", "):"");
+  const attr=' class="'+cls+'" style="'+style+'"'+(stair?' data-stair="'+stair.id+'"':"")+' title="'+esc(detail)+'"';
+  tiles.push(interactive?'<button type="button" data-act="tile:'+x+','+y+'"'+attr+' aria-label="'+esc(detail)+'">'+doorMarks+pawns+'</button>':'<div'+attr+'>'+doorMarks+pawns+'</div>');
  }
- const labels=M.rooms.map(r=>'<span class="map-label" style="left:'+((r.x+.15)/M.W*100)+'%;top:'+((r.y+.15)/M.H*100)+'%">'+esc(r.name+(interactive&&snap?.private?.searched?.includes(r.id)?" ✓":""))+'</span>').join("");
- return '<div class="map-wrap"><div class="hotel-map">'+tiles.join("")+'</div>'+labels+'</div><div class="keylist"><span><i class="swatch" style="background:#3e3151"></i> Stairs A/B · 2 AP</span><span><i class="swatch" style="background:#40504f"></i> Doors</span>'+(interactive?'<span><i class="swatch" style="background:#315661"></i> Planned route</span>':"")+'</div>';
+ const labels=M.rooms.map(r=>'<span class="map-label" style="left:'+((r.x+.14)/M.W*100)+'%;top:'+((r.y+.10)/M.H*100)+'%;width:'+((r.w-.28)/M.W*100)+'%"><span>'+esc(r.name)+(interactive&&snap?.private?.searched?.includes(r.id)?' <b class="map-searched" title="Investigated">✓</b>':"")+'</span></span>').join("");
+ return '<div class="map-wrap"><div class="hotel-map">'+tiles.join("")+'</div>'+labels+'</div><div class="keylist map-key"><span><i class="door-key" aria-hidden="true"></i> Door / entrance</span><span><i class="wall-key" aria-hidden="true"></i> Wall</span><span><i class="swatch stair-key" aria-hidden="true"></i> Stairs A/B · 2 AP</span>'+(interactive?'<span><i class="swatch route-key" aria-hidden="true"></i> Planned route</span>':"")+'</div>';
 }
 function roster(v){
  return '<div class="roster">'+v.players.map(p=>'<div class="roster-row"><i class="swatch" style="background:'+esc(p.color)+'"></i><div><strong>'+esc((p.seat+1)+". "+p.nickname)+'</strong><small>'+esc((p.character||"Waiting for role")+" · "+posName(p))+'</small></div><span class="tag '+(p.done?"good":"")+'">'+(v.phase==="replay"?"On board":p.solved?"Solved":v.phase==="lobby"?"Joined":p.done?"Done":p.ap+" AP")+'</span></div>').join("")+'</div>';
@@ -262,7 +271,8 @@ app.addEventListener("change",e=>{
  const k=t.dataset.setup;
  if(!k||k==="code")return;
  if(k.startsWith("solution-")){setup.solution[k.slice(9)]=t.value;return;}
- if(["suspectCount","weaponCount","ap"].includes(k)){setup[k]=Number(t.value);if(k!=="ap"){setup.roster=E.draft(setup.suspectCount,setup.weaponCount);newManual();}}
+ if(["suspectCount","weaponCount","ap"].includes(k)){setup[k]=Number(t.value);if(k!=="ap"){setup.roster=E.draft(setup.suspectCount,setup.weaponCount,Math.random,setup.rosterStyle);newManual();}}
+ else if(k==="rosterStyle"){setup.rosterStyle=t.value==="mixed"?"mixed":"modern";setup.roster=E.draft(setup.suspectCount,setup.weaponCount,Math.random,setup.rosterStyle);newManual();}
  else if(k==="manual"){setup.manual=t.value==="true";if(!setup.solution)newManual();}
  else if(k==="finishOnSolve")setup.finishOnSolve=t.value==="true";else if(k==="mode")setup.mode=t.value;
  render();
@@ -279,7 +289,7 @@ app.addEventListener("submit",async e=>{
 });
 app.addEventListener("click",async e=>{
  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==="shuffle"&&!snap){setup.roster=E.draft(setup.suspectCount,setup.weaponCount);newManual();render();return;}
+ if(a==="shuffle"&&!snap){setup.roster=E.draft(setup.suspectCount,setup.weaponCount,Math.random,setup.rosterStyle);newManual();render();return;}
  if(a.startsWith("tab:")){screen=a.slice(4);render();return;}
  if(a.startsWith("mark:")){const k=a.slice(5);localBook.marks[k]=((localBook.marks[k]||0)+1)%3;saveBook();render();return;}
  if(a.startsWith("tile:")&&snap?.role==="player"){target=a.slice(5).split(",").map(Number);render();return;}
