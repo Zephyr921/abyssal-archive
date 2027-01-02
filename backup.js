@@ -13,12 +13,13 @@ function validateBackup(value){
   if(!list(value.owned,x=>int(x,0,legacyVersion?5:44),45)||!uniq(value.owned))fail('invalid skill list.');
   if(!legacyVersion&&value.paid!==undefined&&(!obj(value.paid)||!Object.entries(value.paid).every(([k,v])=>/^\d+$/.test(k)&&int(Number(k),0,44)&&int(v,1,6))))fail('invalid skill purchase costs.');
   const safeLinkSet=x=>list(x,y=>Array.isArray(y)&&y.length===2&&txt(y[0],1000)&&txt(y[1],2000)&&/^https?:\/\//i.test(y[1]),100);
-  const lessonOK=x=>obj(x)&&['subject','title','brief','task','hint'].every(k=>txt(x[k]))&&safeLinkSet(x.sources)&&(x.video===undefined||safeLinkSet([x.video]));
-  if(!list(value.entries,e=>obj(e)&&date(e.day)&&txt(e.notes)&&(!e.title||txt(e.title,1000))&&(!e.lesson||lessonOK(e.lesson))&&(!e.abilities||list(e.abilities,skillKey,50)))||!uniq(value.entries.map(e=>e.day))||value.entries.some((e,i)=>i&&e.day<=value.entries[i-1].day))fail('invalid investigation notes or dates.');
+  const lessonOK=x=>obj(x)&&['subject','title','brief','task','hint'].every(k=>txt(x[k]))&&safeLinkSet(x.sources)&&(x.video===undefined||safeLinkSet([x.video]))&&(!x.guide||window.AA_ORACLE.validLesson(x));
+  if(!list(value.entries,e=>obj(e)&&date(e.day)&&txt(e.notes)&&(!e.title||txt(e.title,1000))&&(!e.lesson||lessonOK(e.lesson))&&(!e.abilities||list(e.abilities,skillKey,50))&&(e.depth===undefined||window.AA_ORACLE.validDepth(e.depth)))||!uniq(value.entries.map(e=>e.day))||value.entries.some((e,i)=>i&&e.day<=value.entries[i-1].day))fail('invalid investigation notes or dates.');
   if(value.uses!==undefined&&(!obj(value.uses)||!Object.entries(value.uses).every(([k,v])=>skillKey(k)&&obj(v)&&date(v.day)&&txt(v.name,1000)&&txt(v.tool))))fail('invalid daily charges.');
   if(value.earnedLegends!==undefined&&(!list(value.earnedLegends,x=>legends.some(l=>l.id===x),3)||!uniq(value.earnedLegends)))fail('invalid legendary ability list.');
   if(value.attempts!==undefined&&(!obj(value.attempts)||!Object.entries(value.attempts).every(([k,v])=>legends.some(l=>l.id===k)&&date(v))))fail('invalid trial records.');
   if(value.draft!=null&&(!obj(value.draft)||!int(value.draft.index)||!txt(value.draft.text)))fail('invalid draft.');
+  if(value.oracle!==undefined&&!window.AA_ORACLE.validState(value.oracle))fail('invalid Oracle study state.');
   if(value.sim!=null){
     if(!obj(value.sim)||!Array.isArray(value.sim.history))fail('invalid simulation archive.');
     const scoreOK=x=>obj(x)&&int(x.inquiry,0,20)&&int(x.intervention,0,20)&&int(x.judgment,0,40)&&int(x.citation,0,20)&&x.total===x.inquiry+x.intervention+x.judgment+x.citation;

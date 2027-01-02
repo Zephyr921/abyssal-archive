@@ -1,0 +1,32 @@
+/* Zephyr only: original Archive aesthetic, readable study cards, responsive depths. */
+.oracle-panel{margin:22px 0;padding:clamp(12px,2.5vw,20px);background:#081923b8;border:1px solid #527d83;border-radius:5px}
+.oracle-panel h3{margin:0 0 7px;font-size:25px}
+.oracle-panel h4{color:#e1c38c;margin:9px 0 6px}
+.oracle-panel p{margin:7px 0 12px}
+.oracle-depths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.oracle-depths .oracle-depth{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;background:#102b36;color:#e5dfd0;border:1px solid #527d83;padding:12px;text-align:left;min-height:96px;line-height:1.35}
+.oracle-depths .oracle-depth strong{color:#e1c38c;font:600 17px Georgia,serif}
+.oracle-depths .oracle-depth span{font-size:13px;font-weight:600;color:#83c5d6}
+.oracle-depths .oracle-depth small{font-size:11px;color:#b7cbd0;font-weight:400}
+.oracle-depths .oracle-depth.selected{border:2px solid #d6b77b;background:#263a40;padding:11px}
+.oracle-depths .oracle-depth:disabled{opacity:.75;cursor:default}
+.oracle-study{display:grid;gap:9px}
+.oracle-segment{padding:12px;background:#10242c;border-left:2px solid #75b8cf;min-width:0}
+.oracle-segment h4{margin:0 0 8px;font-size:17px}
+.oracle-segment p:last-child,.oracle-segment ul:last-child{margin-bottom:0}
+.oracle-segment ul{margin:0;padding-left:22px}
+.oracle-segment li{margin:6px 0}
+.oracle-panel details{margin:12px 0 0}
+.oracle-panel summary{cursor:pointer;color:#e1c38c;font-weight:600}
+.oracle-recall,.oracle-assistant,.oracle-sync{border-top:1px solid #527d8366;padding-top:12px}
+.oracle-question{margin:5px 0;padding:10px;background:#10242c;border-radius:3px}
+.oracle-question summary{font-weight:500;color:#e5dfd0}
+.oracle-question p{color:#b8d5c7}
+.oracle-assistant textarea{min-height:120px;max-height:260px;box-sizing:border-box;resize:vertical;font-size:12px;line-height:1.45}
+.oracle-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.oracle-actions button,.oracle-actions .oracle-link,.oracle-secondary{min-height:40px;font:600 13px/1.4 system-ui,sans-serif}
+.oracle-actions .oracle-link,.oracle-secondary{display:inline-flex;align-items:center;padding:8px 12px;background:#142d36;border:1px solid #527d83;color:#e5dfd0;text-decoration:none;border-radius:3px}
+.oracle-sync button{margin:4px 5px 4px 0}
+.oracle-status{font-size:13px;color:#a6d0be}
+#echoes pre{background:#081923;border:1px solid #527d8355;padding:12px;max-height:200px;overflow:auto}
+@media(max-width:490px){.oracle-depths{grid-template-columns:1fr;gap:6px}.oracle-depths .oracle-depth{min-height:0;display:grid;grid-template-columns:1fr auto;align-items:center}.oracle-depths .oracle-depth small{grid-column:1/-1}}
